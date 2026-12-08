@@ -1,0 +1,42 @@
+id = "odiumuniverse.keep-awake"
+name = "Keep Awake"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Keeps the Mac awake while any agent is working. The screen still sleeps and locks as usual."
+platforms = ["macos"]
+
+[[build]]
+command = ["cargo", "build", "--release"]
+
+# Every hook runs the same reconcile: read `herdr agent list`, hold one
+# caffeinate while any agent is working, release it otherwise.
+
+# A new server (start or live handoff) has no holder yet.
+[[startup]]
+command = ["./target/release/herdr-keep-awake", "sync"]
+
+[[events]]
+id = "agent-status"
+on = "pane.agent_status_changed"
+command = ["./target/release/herdr-keep-awake", "sync"]
+
+# A working agent can disappear without a status change.
+[[events]]
+id = "pane-closed"
+on = "pane.closed"
+command = ["./target/release/herdr-keep-awake", "sync"]
+
+[[events]]
+id = "pane-exited"
+on = "pane.exited"
+command = ["./target/release/herdr-keep-awake", "sync"]
+
+[[events]]
+id = "tab-closed"
+on = "tab.closed"
+command = ["./target/release/herdr-keep-awake", "sync"]
+
+[[events]]
+id = "workspace-closed"
+on = "workspace.closed"
+command = ["./target/release/herdr-keep-awake", "sync"]
